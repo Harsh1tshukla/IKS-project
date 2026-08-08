@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Sanskrit Meters — Chandas</title>
+  <meta name="description" content="Browse and search 23+ classical Sanskrit meters with patterns, examples, and educational content."/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .sidebar { width: 220px; }
+    .main { margin-left: 220px; padding-top: var(--nav-h); }
+    .search-layout { padding: 28px 32px; max-width: 1300px; }
+
+    .filters-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .search-box-wrap { flex: 1; min-width: 240px; }
+
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .meters-grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .meter-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      cursor: pointer;
+      transition: all var(--t-normal);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meter-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c-brand), transparent);
+      opacity: 0;
+      transition: opacity var(--t-normal);
+    }
+
+    .meter-card:hover {
+      border-color: rgba(124,106,240,0.35);
+      background: var(--c-surface-2);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .meter-card:hover::before { opacity: 1; }
+
+    .meter-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .meter-deva {
+      font-family: var(--font-deva);
+      font-size: 1.4rem;
+      color: var(--c-accent);
+      line-height: 1.3;
+    }
+
+    .meter-name { font-size: 0.85rem; color: var(--c-text-tertiary); margin-top: 2px; }
+
+    .meter-badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+
+    .meter-pattern {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--c-text-tertiary);
+      letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+
+    .meter-pattern .G { color: var(--c-guru); font-weight: 700; }
+    .meter-pattern .L { color: var(--c-laghu); font-weight: 700; }
+
+    .meter-desc {
+      font-size: 0.82rem;
+      color: var(--c-text-tertiary);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .meter-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Difficulty dots */
+    .diff-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 2px;
+    }
+
+    .difficulty-beginner .diff-dot { background: var(--c-success); }
+    .difficulty-intermediate .diff-dot:nth-child(-n+2) { background: var(--c-warning); }
+    .difficulty-intermediate .diff-dot:nth-child(3) { background: var(--c-border-2); }
+    .difficulty-advanced .diff-dot { background: var(--c-error); }
+
+    /* View toggle */
+    .view-toggle { display: flex; gap: 4px; }
+
+    .view-btn {
+      width: 32px; height: 32px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--c-text-tertiary);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all var(--t-fast);
+      font-size: 0.875rem;
+    }
+
+    .view-btn.active, .view-btn:hover {
+      background: var(--c-brand-dim);
+      border-color: rgba(124,106,240,0.3);
+      color: var(--c-accent);
+    }
+
+    /* Table view */
+    .meters-table-view { display: none; }
+    .meters-table-view.active { display: block; }
+    .meters-grid-view.hidden { display: none; }
+
+    /* Results count */
+    .results-info {
+      font-size: 0.875rem;
+      color: var(--c-text-tertiary);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <div class="logo-icon">छ</div>
+    <span class="logo-devanagari">छन्दस्</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="/pages/analyze.html">◈ Analyze</a></li>
+    <li><a href="/pages/search.html" class="active">Browse Meters</a></li>
+    <li><a href="/pages/learn.html">Learn</a></li>
+    <li><a href="/pages/compare.html">Compare</a></li>
+    <li><a href="/pages/dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <a href="/pages/login.html" class="btn btn-ghost btn-sm" id="nav-login-btn">Sign In</a>
+    <div class="dropdown hidden" id="nav-user-menu">
+      <button class="btn btn-secondary btn-sm" id="nav-user-btn">
+        <span id="nav-user-name">User</span> ▾
+      </button>
+      <div class="dropdown-menu hidden" id="nav-user-dropdown">
+        <a href="/pages/dashboard.html" class="dropdown-item">Dashboard</a>
+        <a href="/pages/history.html" class="dropdown-item">History</a>
+        <a href="/pages/profile.html" class="dropdown-item">Profile</a>
+        <a href="/pages/admin.html" class="dropdown-item hidden" id="nav-admin-link">Admin</a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="nav-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Analysis</div>
+    <a href="/pages/analyze.html" class="sidebar-item"><span class="sidebar-icon">◈</span> Analyze Verse</a>
+    <a href="/pages/history.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> History</a>
+    <a href="/pages/dashboard.html" class="sidebar-item"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Library</div>
+    <a href="/pages/search.html" class="sidebar-item active"><span class="sidebar-icon">⊠</span> Browse Meters</a>
+    <a href="/pages/learn.html" class="sidebar-item"><span class="sidebar-icon">⊟</span> Learn</a>
+    <a href="/pages/compare.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> Compare</a>
+  </div>
+</div>
+
+<main class="main">
+  <div class="search-layout">
+    <div class="page-header">
+      <h1 class="page-title">Sanskrit Meters Database</h1>
+      <p class="page-subtitle">Browse, search, and explore 23+ classical Sanskrit meters (Chandas)</p>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box search-box-wrap">
+        <span class="search-icon">⊠</span>
+        <input type="text" class="form-input" id="search-input"
+               placeholder="Search by name, pattern, or description…"
+               oninput="debouncedSearch()"/>
+      </div>
+
+      <div class="filter-group">
+        <select class="form-select" id="category-filter" onchange="applyFilters()" style="width:140px;">
+          <option value="">All Categories</option>
+          <option value="sama-vrtta">Sama-Vṛtta</option>
+          <option value="ardha-sama">Ardha-Sama</option>
+          <option value="vedic">Vedic</option>
+          <option value="matra">Mātrā</option>
+        </select>
+
+        <select class="form-select" id="difficulty-filter" onchange="applyFilters()" style="width:130px;">
+          <option value="">All Levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+
+        <select class="form-select" id="sort-filter" onchange="applyFilters()" style="width:140px;">
+          <option value="popularity_rank">By Popularity</option>
+          <option value="name">By Name</option>
+          <option value="syllables">By Syllables</option>
+        </select>
+      </div>
+
+      <div class="view-toggle">
+        <button class="view-btn active" id="grid-btn" onclick="setView('grid')" title="Grid view">⊞</button>
+        <button class="view-btn" id="table-btn" onclick="setView('table')" title="Table view">≡</button>
+      </div>
+    </div>
+
+    <div class="results-info" id="results-info">Loading meters…</div>
+
+    <!-- Grid View -->
+    <div class="meters-grid-view" id="meters-grid"></div>
+
+    <!-- Table View -->
+    <div class="meters-table-view" id="meters-table">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Meter</th>
+              <th>Pattern</th>
+              <th>Syl/Pāda</th>
+              <th>Category</th>
+              <th>Difficulty</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="meters-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex justify-center gap-2 mt-8" id="pagination"></div>
+  </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+  let currentView = 'grid';
+  let currentPage = 0;
+  const LIMIT = 24;
+  let totalMeters = 0;
+
+  const debouncedSearch = debounce(() => {
+    currentPage = 0;
+    loadMeters();
+  }, 350);
+
+  function setView(v) {
+    currentView = v;
+    document.getElementById('grid-btn').classList.toggle('active', v === 'grid');
+    document.getElementById('table-btn').classList.toggle('active', v === 'table');
+    document.getElementById('meters-grid').classList.toggle('hidden', v === 'table');
+    document.getElementById('meters-table').classList.toggle('active', v === 'table');
+  }
+
+  function applyFilters() {
+    currentPage = 0;
+    loadMeters();
+  }
+
+  function difficultyDots(level) {
+    const count = level === 'beginner' ? 1 : level === 'intermediate' ? 2 : 3;
+    const colors = { beginner: '#22c55e', intermediate: '#f59e0b', advanced: '#ef4444' };
+    return Array.from({length: 3}, (_, i) =>
+      `<span style="width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:2px;background:${i < count ? colors[level] : 'rgba(255,255,255,0.1)'}"></span>`
+    ).join('');
+  }
+
+  function patternSpan(pattern) {
+    return pattern.split('').map(c => {
+      if (c === 'X') return `<span style="color:var(--c-text-muted)">X</span>`;
+      return `<span class="${c}">${c}</span>`;
+    }).join('');
+  }
+
+  async function loadMeters() {
+    const search = document.getElementById('search-input').value;
+    const category = document.getElementById('category-filter').value;
+    const difficulty = document.getElementById('difficulty-filter').value;
+    const sort_by = document.getElementById('sort-filter').value;
+
+    const params = {
+      skip: currentPage * LIMIT,
+      limit: LIMIT,
+      sort_by,
+    };
+    if (search) params.search = search;
+    if (category) params.category = category;
+    if (difficulty) params.difficulty = difficulty;
+
+    try {
+      const data = await ChandasAPI.list(params);
+      totalMeters = data.total;
+
+      document.getElementById('results-info').textContent =
+        `Showing ${data.items.length} of ${data.total} meters`;
+
+      renderGrid(data.items);
+      renderTable(data.items);
+      renderPagination(data.total);
+    } catch (err) {
+      document.getElementById('results-info').textContent = 'Failed to load meters.';
+      Toast.error(err.message);
+    }
+  }
+
+  function renderGrid(items) {
+    const grid = document.getElementById('meters-grid');
+    if (!items.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No meters found</div>
+        <div class="empty-desc">Try a different search or filter.</div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(m => `
+      <a href="/pages/learn.html?id=${m.id}" class="meter-card" style="color:inherit;">
+        <div class="meter-card-top">
+          <div>
+            <div class="meter-deva">${m.name_devanagari || ''}</div>
+            <div class="meter-name">${m.name_iast || m.name}</div>
+          </div>
+          <div class="meter-badges">
+            <span class="badge badge-muted">${m.syllables_per_pada} syl</span>
+            <span class="badge ${m.difficulty === 'beginner' ? 'badge-success' : m.difficulty === 'intermediate' ? 'badge-warning' : 'badge-error'}"
+                  style="font-size:0.7rem;">${m.difficulty}</span>
+          </div>
+        </div>
+        <div class="meter-pattern">${patternSpan(m.pattern || '')}</div>
+        <div class="meter-desc">${(m.description || '').slice(0, 140)}${(m.description || '').length > 140 ? '…' : ''}</div>
+        <div class="meter-actions">
+          <span class="badge badge-muted" style="font-size:0.7rem;">${m.category || ''}</span>
+          <span style="font-size:0.75rem;color:var(--c-text-muted);margin-left:auto;">${m.is_favorited ? '★' : ''}</span>
+        </div>
+      </a>`).join('');
+  }
+
+  function renderTable(items) {
+    const tbody = document.getElementById('meters-tbody');
+    tbody.innerHTML = items.map(m => `
+      <tr>
+        <td>
+          <div style="font-family:var(--font-deva);font-size:1rem;color:var(--c-accent);">${m.name_devanagari || ''}</div>
+          <div style="font-size:0.8rem;color:var(--c-text-tertiary);">${m.name}</div>
+        </td>
+        <td><span class="font-mono" style="font-size:0.78rem;">${m.pattern || ''}</span></td>
+        <td><span class="badge badge-muted">${m.syllables_per_pada}</span></td>
+        <td>${m.category || '—'}</td>
+        <td>${difficultyDots(m.difficulty)} ${m.difficulty}</td>
+        <td>
+          <div style="display:flex;gap:6px;">
+            <a href="/pages/learn.html?id=${m.id}" class="btn btn-ghost btn-sm">Learn</a>
+            <button onclick="window.location='/pages/analyze.html'" class="btn btn-ghost btn-sm">Analyze</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderPagination(total) {
+    const pages = Math.ceil(total / LIMIT);
+    const pg = document.getElementById('pagination');
+    if (pages <= 1) { pg.innerHTML = ''; return; }
+
+    let html = `<button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 0 ? 'disabled' : ''}>←</button>`;
+    for (let i = 0; i < pages; i++) {
+      if (i === 0 || i === pages - 1 || Math.abs(i - currentPage) <= 2) {
+        html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i + 1}</button>`;
+      } else if (Math.abs(i - currentPage) === 3) {
+        html += `<span style="color:var(--c-text-muted);padding:0 4px;">…</span>`;
+      }
+    }
+    html += `<button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= pages - 1 ? 'disabled' : ''}>→</button>`;
+    pg.innerHTML = html;
+  }
+
+  function goPage(p) {
+    currentPage = p;
+    loadMeters();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // User dropdown
+  const userBtn = document.getElementById('nav-user-btn');
+  if (userBtn) {
+    userBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('nav-user-dropdown').classList.toggle('hidden');
+    });
+  }
+
+  loadMeters();
+</script>
+</body>
+</html>

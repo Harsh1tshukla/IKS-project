@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In — Chandas</title>
+  <meta name="description" content="Sign in to Chandas to save analyses and access your history."/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    body { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+
+    .auth-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 900px;
+      width: 100%;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+      box-shadow: var(--shadow-lg), var(--shadow-brand);
+    }
+
+    .auth-side {
+      background: linear-gradient(135deg, rgba(124,106,240,0.15) 0%, rgba(6,182,212,0.1) 100%);
+      border-right: 1px solid var(--c-border);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-side-deva {
+      font-family: var(--font-deva);
+      font-size: 4rem;
+      color: var(--c-accent);
+      margin-bottom: 24px;
+      line-height: 1;
+    }
+
+    .auth-side-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--c-text-primary);
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-side-desc {
+      color: var(--c-text-secondary);
+      font-size: 0.925rem;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .auth-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .auth-feature-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--c-brand-dim);
+      border: 1px solid rgba(124,106,240,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    .auth-feature-text { font-size: 0.85rem; color: var(--c-text-secondary); line-height: 1.5; }
+    .auth-feature-title { font-weight: 600; color: var(--c-text-primary); margin-bottom: 2px; }
+
+    .auth-form {
+      background: var(--c-bg-1);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-form-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--c-text-primary);
+      margin-bottom: 6px;
+    }
+
+    .auth-form-subtitle {
+      color: var(--c-text-tertiary);
+      font-size: 0.875rem;
+      margin-bottom: 28px;
+    }
+
+    .password-wrapper { position: relative; }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--c-text-tertiary);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: color var(--t-fast);
+    }
+
+    .password-toggle:hover { color: var(--c-text-secondary); }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--c-text-muted);
+      font-size: 0.75rem;
+      margin: 20px 0;
+    }
+
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--c-border);
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-top: 16px;
+    }
+
+    .auth-link {
+      color: var(--c-accent);
+      text-decoration: none;
+      transition: color var(--t-fast);
+    }
+
+    .auth-link:hover { color: var(--c-text-primary); }
+
+    @media (max-width: 768px) {
+      .auth-container { grid-template-columns: 1fr; }
+      .auth-side { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+<div class="bg-grid"></div>
+
+<div class="auth-container">
+  <!-- Side Panel -->
+  <div class="auth-side">
+    <a href="/" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;margin-bottom:32px;">
+      <div class="logo-icon">छ</div>
+      <span style="font-weight:700;color:var(--c-text-primary);">Chandas</span>
+    </a>
+    <div class="auth-side-deva">छन्दस्</div>
+    <div class="auth-side-title">Sanskrit Prosody Analysis</div>
+    <div class="auth-side-desc">Sign in to save your analyses, build a history, and favorite classical meters.</div>
+    <div class="auth-feature">
+      <div class="auth-feature-icon">📊</div>
+      <div class="auth-feature-text">
+        <div class="auth-feature-title">Analysis History</div>
+        Every verse you analyze is saved automatically.
+      </div>
+    </div>
+    <div class="auth-feature">
+      <div class="auth-feature-icon">⭐</div>
+      <div class="auth-feature-text">
+        <div class="auth-feature-title">Favorite Meters</div>
+        Bookmark meters for quick reference.
+      </div>
+    </div>
+    <div class="auth-feature">
+      <div class="auth-feature-icon">📈</div>
+      <div class="auth-feature-text">
+        <div class="auth-feature-title">Progress Dashboard</div>
+        Track which meters you've encountered.
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Panel -->
+  <div class="auth-form">
+    <div class="auth-form-title">Welcome back</div>
+    <div class="auth-form-subtitle">Sign in to your Chandas account</div>
+
+    <div id="session-notice" class="hidden" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:0.8rem;color:var(--c-warning);">
+      Your session has expired. Please sign in again.
+    </div>
+
+    <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="email">Email address</label>
+        <input class="form-input" type="email" id="email" placeholder="you@example.com" required autocomplete="email"/>
+        <div class="form-error hidden" id="email-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-wrapper">
+          <input class="form-input" type="password" id="password" placeholder="••••••••" required
+                 autocomplete="current-password" style="padding-right:44px;"/>
+          <button type="button" class="password-toggle" onclick="togglePwd('password')">👁</button>
+        </div>
+        <div class="form-error hidden" id="password-error"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;color:var(--c-text-secondary);">
+          <input type="checkbox" id="remember-me" style="accent-color:var(--c-brand);">
+          Remember me
+        </label>
+        <a href="/pages/forgot-password.html" class="auth-link">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn btn-gradient w-full" id="login-btn" style="padding:12px;">
+        Sign In
+      </button>
+    </form>
+
+    <div class="auth-divider">or continue as guest</div>
+
+    <a href="/pages/analyze.html" class="btn btn-secondary w-full" style="text-align:center;justify-content:center;">
+      Analyze without account →
+    </a>
+
+    <div class="auth-links">
+      <span style="color:var(--c-text-tertiary);font-size:0.8rem;">Don't have an account?</span>
+      <a href="/pages/signup.html" class="auth-link">Create account →</a>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  // If already logged in, redirect
+  if (Auth.isLoggedIn()) window.location.href = '/pages/dashboard.html';
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('session') === 'expired') {
+    document.getElementById('session-notice').classList.remove('hidden');
+  }
+
+  function togglePwd(id) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('remember-me').checked;
+
+    // Clear errors
+    ['email', 'password'].forEach(f => {
+      document.getElementById(`${f}-error`).classList.add('hidden');
+    });
+
+    if (!email) {
+      showError('email', 'Email is required');
+      return;
+    }
+
+    const btn = document.getElementById('login-btn');
+    setLoading(btn, true);
+
+    try {
+      await AuthAPI.login(email, password, remember);
+      Toast.success('Signed in successfully!');
+
+      const redirect = params.get('redirect');
+      setTimeout(() => {
+        window.location.href = redirect || '/pages/dashboard.html';
+      }, 500);
+    } catch (err) {
+      Toast.error(err.message || 'Invalid email or password');
+      showError('password', err.message || 'Invalid credentials');
+    } finally {
+      setLoading(btn, false);
+    }
+  }
+
+  function showError(field, msg) {
+    const el = document.getElementById(`${field}-error`);
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  // Enter key focus
+  document.getElementById('email').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('password').focus();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Chandas</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .main { margin-left: 220px; padding-top: var(--nav-h); }
+    .sidebar { width: 220px; }
+    .page-content { padding: 28px 32px; max-width: 1200px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+
+    .quick-analyze {
+      background: linear-gradient(135deg, rgba(124,106,240,0.15), rgba(6,182,212,0.1));
+      border: 1px solid rgba(124,106,240,0.25);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quick-analyze::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--c-brand), transparent);
+    }
+
+    .quick-input-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      text-decoration: none;
+    }
+
+    .history-item:hover {
+      background: var(--c-surface-2);
+    }
+
+    .history-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--c-brand-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-deva);
+      font-size: 1rem;
+      color: var(--c-accent);
+      flex-shrink: 0;
+    }
+
+    .history-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--c-text-primary);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .history-meta {
+      font-size: 0.75rem;
+      color: var(--c-text-tertiary);
+    }
+
+    .meter-popularity {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pop-name { font-size: 0.85rem; color: var(--c-text-secondary); flex: 1; }
+    .pop-bar-track { width: 100px; height: 4px; background: var(--c-surface-3); border-radius: 999px; overflow: hidden; }
+    .pop-bar-fill { height: 100%; background: linear-gradient(90deg, var(--c-brand), var(--c-accent-2)); border-radius: 999px; }
+    .pop-count { font-size: 0.78rem; color: var(--c-text-muted); font-family: var(--font-mono); }
+
+    @media (max-width: 1024px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .recent-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <div class="logo-icon">छ</div>
+    <span class="logo-devanagari">छन्दस्</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="/pages/analyze.html">◈ Analyze</a></li>
+    <li><a href="/pages/search.html">Browse Meters</a></li>
+    <li><a href="/pages/learn.html">Learn</a></li>
+    <li><a href="/pages/compare.html">Compare</a></li>
+    <li><a href="/pages/dashboard.html" class="active">Dashboard</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <div class="dropdown" id="nav-user-menu">
+      <button class="btn btn-secondary btn-sm" id="nav-user-btn">
+        <span id="nav-user-name">User</span> ▾
+      </button>
+      <div class="dropdown-menu hidden" id="nav-user-dropdown">
+        <a href="/pages/dashboard.html" class="dropdown-item">Dashboard</a>
+        <a href="/pages/history.html" class="dropdown-item">History</a>
+        <a href="/pages/profile.html" class="dropdown-item">Profile</a>
+        <a href="/pages/admin.html" class="dropdown-item hidden" id="nav-admin-link">Admin</a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="nav-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Analysis</div>
+    <a href="/pages/analyze.html" class="sidebar-item"><span class="sidebar-icon">◈</span> Analyze Verse</a>
+    <a href="/pages/history.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> History</a>
+    <a href="/pages/dashboard.html" class="sidebar-item active"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Library</div>
+    <a href="/pages/search.html" class="sidebar-item"><span class="sidebar-icon">⊠</span> Browse Meters</a>
+    <a href="/pages/learn.html" class="sidebar-item"><span class="sidebar-icon">⊟</span> Learn</a>
+    <a href="/pages/compare.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> Compare</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Account</div>
+    <a href="/pages/profile.html" class="sidebar-item"><span class="sidebar-icon">◎</span> Profile</a>
+  </div>
+</div>
+
+<main class="main">
+  <div class="page-content">
+    <div class="page-header">
+      <h1 class="page-title" id="greeting">Dashboard</h1>
+      <p class="page-subtitle">Your Sanskrit prosody analysis overview</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card skeleton" style="height:100px;"></div>
+      <div class="stat-card skeleton" style="height:100px;"></div>
+      <div class="stat-card skeleton" style="height:100px;"></div>
+      <div class="stat-card skeleton" style="height:100px;"></div>
+    </div>
+
+    <!-- Quick Analyze -->
+    <div class="quick-analyze">
+      <div style="font-size:1rem;font-weight:700;color:var(--c-text-primary);margin-bottom:4px;">Quick Analysis</div>
+      <div style="font-size:0.85rem;color:var(--c-text-secondary);">Analyze a Sanskrit verse right from your dashboard</div>
+      <div class="quick-input-row">
+        <input type="text" class="form-input" id="quick-input" placeholder="Paste a Sanskrit verse…" style="flex:1;"
+               onkeydown="if(event.key==='Enter') quickAnalyze()"/>
+        <button class="btn btn-gradient" onclick="quickAnalyze()">Identify Meter →</button>
+      </div>
+    </div>
+
+    <!-- Recent + Top Meters -->
+    <div class="recent-grid">
+
+      <!-- Recent analyses -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Analyses</div>
+          <a href="/pages/history.html" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        <div id="recent-list">
+          <div class="empty-state" style="padding:30px;">
+            <div class="empty-icon">⊡</div>
+            <div class="empty-title">No analyses yet</div>
+            <div class="empty-desc">Analyze a verse to see your history here.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top meters -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Your Top Meters</div>
+            <a href="/pages/search.html" class="btn btn-ghost btn-sm">Browse →</a>
+          </div>
+          <div id="top-meters-list">
+            <div class="empty-state" style="padding:30px;">
+              <div class="empty-icon">📊</div>
+              <div class="empty-title">No data yet</div>
+              <div class="empty-desc">Analyze verses to see your most common meters.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Favorite meters -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Quick Navigation</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <a href="/pages/analyze.html" class="sidebar-item" style="border:1px solid var(--c-border);border-radius:var(--radius-sm);">
+              <span>◈</span> Analyze a new verse
+            </a>
+            <a href="/pages/search.html" class="sidebar-item" style="border:1px solid var(--c-border);border-radius:var(--radius-sm);">
+              <span>⊠</span> Browse all meters
+            </a>
+            <a href="/pages/compare.html" class="sidebar-item" style="border:1px solid var(--c-border);border-radius:var(--radius-sm);">
+              <span>⊡</span> Compare two meters
+            </a>
+            <a href="/pages/history.html" class="sidebar-item" style="border:1px solid var(--c-border);border-radius:var(--radius-sm);">
+              <span>⊞</span> View full history
+            </a>
+            <a href="/pages/profile.html" class="sidebar-item" style="border:1px solid var(--c-border);border-radius:var(--radius-sm);">
+              <span>◎</span> Manage profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+  if (!requireAuth()) throw new Error('Redirecting');
+
+  const user = Auth.getUser();
+
+  // Greeting
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent =
+    `${greeting}, ${user?.full_name || user?.username || 'Scholar'}`;
+
+  // User menu
+  document.getElementById('nav-user-name').textContent = user?.username || 'User';
+  document.getElementById('nav-user-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('nav-user-dropdown').classList.toggle('hidden');
+  });
+
+  const adminLink = document.getElementById('nav-admin-link');
+  if (user && ['admin','superadmin'].includes(user.role)) {
+    adminLink.classList.remove('hidden');
+  }
+
+  async function loadDashboard() {
+    try {
+      const [stats, history] = await Promise.all([
+        AnalysisAPI.getStats(),
+        AnalysisAPI.getHistory({ limit: 6 }),
+      ]);
+
+      // Stats
+      document.getElementById('stats-row').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-icon">◈</div>
+          <div class="stat-label">Total Analyses</div>
+          <div class="stat-value">${formatNumber(stats.total_analyses)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">★</div>
+          <div class="stat-label">Favorites</div>
+          <div class="stat-value">${formatNumber(stats.favorite_analyses)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⊞</div>
+          <div class="stat-label">Meters Discovered</div>
+          <div class="stat-value">${formatNumber(stats.top_meters?.length || 0)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⊡</div>
+          <div class="stat-label">Saved Results</div>
+          <div class="stat-value">${formatNumber(stats.saved_results)}</div>
+        </div>`;
+
+      // Recent history
+      const recentEl = document.getElementById('recent-list');
+      if (history.items && history.items.length > 0) {
+        recentEl.innerHTML = history.items.map(item => `
+          <a class="history-item" href="/pages/history.html">
+            <div class="history-icon">${(item.matched_meter_name || '?')[0]}</div>
+            <div style="flex:1;overflow:hidden;">
+              <div class="history-title">${item.input_text.slice(0, 50)}${item.input_text.length > 50 ? '…' : ''}</div>
+              <div class="history-meta">
+                ${item.matched_meter_name || 'No match'}
+                ${item.confidence ? `· ${item.confidence}%` : ''}
+                · ${formatDate(item.created_at)}
+              </div>
+            </div>
+            ${item.is_favorite ? '<span style="color:var(--c-gold);">★</span>' : ''}
+          </a>`).join('');
+      } else {
+        recentEl.innerHTML = `
+          <div class="empty-state" style="padding:30px;">
+            <div class="empty-icon">⊡</div>
+            <div class="empty-title">No analyses yet</div>
+            <div class="empty-desc">Analyze a verse to see your history here.</div>
+          </div>`;
+      }
+
+      // Top meters
+      const metersEl = document.getElementById('top-meters-list');
+      if (stats.top_meters && stats.top_meters.length > 0) {
+        const maxCount = stats.top_meters[0].count;
+        metersEl.innerHTML = `<div class="meter-popularity">` + stats.top_meters.map(m => `
+          <div class="pop-row">
+            <div class="pop-name">${m.name}</div>
+            <div class="pop-bar-track">
+              <div class="pop-bar-fill" style="width:${(m.count / maxCount * 100).toFixed(0)}%"></div>
+            </div>
+            <div class="pop-count">${m.count}×</div>
+          </div>`).join('') + '</div>';
+      } else {
+        metersEl.innerHTML = `
+          <div class="empty-state" style="padding:30px;">
+            <div class="empty-icon">📊</div>
+            <div class="empty-title">No data yet</div>
+            <div class="empty-desc">Analyze verses to see stats.</div>
+          </div>`;
+      }
+    } catch (err) {
+      Toast.error('Failed to load dashboard: ' + err.message);
+    }
+  }
+
+  function quickAnalyze() {
+    const text = document.getElementById('quick-input').value.trim();
+    if (!text) return;
+    window.location.href = `/pages/analyze.html?text=${encodeURIComponent(text)}`;
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — Chandas</title>
+  <meta name="description" content="Create a free Chandas account to save analyses and track your Sanskrit prosody learning."/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    body { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+
+    .auth-container {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      max-width: 960px;
+      width: 100%;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+      box-shadow: var(--shadow-lg), var(--shadow-brand);
+    }
+
+    .auth-side {
+      background: linear-gradient(160deg, rgba(124,106,240,0.12), rgba(6,182,212,0.08));
+      border-right: 1px solid var(--c-border);
+      padding: 48px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-side-deva {
+      font-family: var(--font-deva);
+      font-size: 3.5rem;
+      color: var(--c-accent);
+      margin-bottom: 24px;
+    }
+
+    .auth-form {
+      background: var(--c-bg-1);
+      padding: 40px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .password-wrapper { position: relative; }
+    .password-toggle {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--c-text-tertiary); cursor: pointer;
+    }
+
+    .strength-bar {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--c-surface-3);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: all 0.3s ease;
+      width: 0%;
+    }
+
+    .strength-label { font-size: 0.72rem; color: var(--c-text-muted); margin-top: 4px; }
+
+    @media (max-width: 768px) {
+      .auth-container { grid-template-columns: 1fr; }
+      .auth-side { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+<div class="bg-grid"></div>
+
+<div class="auth-container">
+  <div class="auth-side">
+    <a href="/" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;margin-bottom:32px;">
+      <div class="logo-icon">छ</div>
+      <span style="font-weight:700;color:var(--c-text-primary);">Chandas</span>
+    </a>
+    <div class="auth-side-deva">स्वागतम्</div>
+    <div style="font-size:1.3rem;font-weight:800;color:var(--c-text-primary);margin-bottom:12px;">Welcome to Chandas</div>
+    <div style="color:var(--c-text-secondary);font-size:0.9rem;line-height:1.7;margin-bottom:28px;">
+      Create a free account to analyze Sanskrit verses, save results, build your analysis history, and explore 23+ classical meters.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--c-text-secondary);">
+        <span style="color:var(--c-success);">✓</span> Unlimited verse analysis
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--c-text-secondary);">
+        <span style="color:var(--c-success);">✓</span> Save analysis history
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--c-text-secondary);">
+        <span style="color:var(--c-success);">✓</span> Favorite meters and analyses
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--c-text-secondary);">
+        <span style="color:var(--c-success);">✓</span> Personal learning dashboard
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--c-text-secondary);">
+        <span style="color:var(--c-success);">✓</span> Always free
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form">
+    <div style="font-size:1.3rem;font-weight:800;color:var(--c-text-primary);margin-bottom:4px;">Create your account</div>
+    <div style="color:var(--c-text-tertiary);font-size:0.875rem;margin-bottom:24px;">Start your Sanskrit prosody journey</div>
+
+    <form id="signup-form" onsubmit="handleSignup(event)" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="full_name">Full Name (optional)</label>
+        <input class="form-input" type="text" id="full_name" placeholder="Your name" autocomplete="name"/>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-input" type="text" id="username" placeholder="your_username"
+               pattern="[a-zA-Z0-9_]+" required autocomplete="username"/>
+        <div class="form-hint">Letters, numbers, and underscores only. 3–50 characters.</div>
+        <div class="form-error hidden" id="username-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input class="form-input" type="email" id="email" placeholder="you@example.com"
+               required autocomplete="email"/>
+        <div class="form-error hidden" id="email-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="password-wrapper">
+          <input class="form-input" type="password" id="password" placeholder="••••••••"
+                 required autocomplete="new-password" style="padding-right:44px;"
+                 oninput="checkStrength(this.value)"/>
+          <button type="button" class="password-toggle" onclick="togglePwd('password')">👁</button>
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        <div class="strength-label" id="strength-label">Min 8 characters with uppercase, lowercase, and number</div>
+        <div class="form-error hidden" id="password-error"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <div class="password-wrapper">
+          <input class="form-input" type="password" id="confirm_password" placeholder="••••••••"
+                 required style="padding-right:44px;"/>
+          <button type="button" class="password-toggle" onclick="togglePwd('confirm_password')">👁</button>
+        </div>
+        <div class="form-error hidden" id="confirm-error"></div>
+      </div>
+
+      <button type="submit" class="btn btn-gradient w-full" id="signup-btn" style="padding:12px;margin-top:8px;">
+        Create Account
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:16px;font-size:0.8rem;color:var(--c-text-tertiary);">
+      Already have an account?
+      <a href="/pages/login.html" style="color:var(--c-accent);text-decoration:none;"> Sign in →</a>
+    </div>
+
+    <div style="text-align:center;margin-top:12px;font-size:0.75rem;color:var(--c-text-muted);">
+      By creating an account, you agree to use this platform for Sanskrit prosody analysis.
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  if (Auth.isLoggedIn()) window.location.href = '/pages/dashboard.html';
+
+  function togglePwd(id) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  function checkStrength(pwd) {
+    const fill = document.getElementById('strength-fill');
+    const label = document.getElementById('strength-label');
+    let score = 0;
+    if (pwd.length >= 8) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[a-z]/.test(pwd)) score++;
+    if (/\d/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+    const levels = [
+      { pct: '20%', color: '#ef4444', text: 'Very weak' },
+      { pct: '40%', color: '#f97316', text: 'Weak' },
+      { pct: '60%', color: '#f59e0b', text: 'Fair' },
+      { pct: '80%', color: '#22c55e', text: 'Good' },
+      { pct: '100%', color: '#06b6d4', text: 'Strong' },
+    ];
+
+    const l = levels[Math.max(0, score - 1)] || levels[0];
+    fill.style.width = l.pct;
+    fill.style.background = l.color;
+    label.textContent = pwd.length === 0 ? 'Min 8 characters with uppercase, lowercase, and number' : l.text;
+    label.style.color = l.color;
+  }
+
+  function showError(field, msg) {
+    const el = document.getElementById(`${field}-error`);
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function clearErrors() {
+    ['username', 'email', 'password', 'confirm'].forEach(f => {
+      const el = document.getElementById(`${f}-error`);
+      if (el) el.classList.add('hidden');
+    });
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    clearErrors();
+
+    const data = {
+      username: document.getElementById('username').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      password: document.getElementById('password').value,
+      full_name: document.getElementById('full_name').value.trim() || null,
+    };
+
+    const confirm = document.getElementById('confirm_password').value;
+
+    if (!data.username || data.username.length < 3) {
+      showError('username', 'Username must be at least 3 characters');
+      return;
+    }
+
+    if (!data.email) {
+      showError('email', 'Email is required');
+      return;
+    }
+
+    if (data.password !== confirm) {
+      showError('confirm', 'Passwords do not match');
+      return;
+    }
+
+    if (data.password.length < 8) {
+      showError('password', 'Password must be at least 8 characters');
+      return;
+    }
+
+    const btn = document.getElementById('signup-btn');
+    setLoading(btn, true);
+
+    try {
+      await AuthAPI.signup(data);
+      // Auto-login after signup
+      await AuthAPI.login(data.email, data.password);
+      Toast.success('Account created! Welcome to Chandas.');
+      setTimeout(() => window.location.href = '/pages/dashboard.html', 800);
+    } catch (err) {
+      // Try to parse structured validation errors returned by FastAPI
+      const apiData = err && err.data;
+      let handled = false;
+      if (apiData && apiData.detail) {
+        const detail = apiData.detail;
+        if (Array.isArray(detail)) {
+          // FastAPI validation errors: array of {loc, msg, type}
+          detail.forEach(d => {
+            const fld = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : null;
+            const message = d.msg || JSON.stringify(d);
+            if (fld && fld.toLowerCase().includes('email')) { showError('email', message); handled = true; }
+            else if (fld && fld.toLowerCase().includes('username')) { showError('username', message); handled = true; }
+            else if (fld && fld.toLowerCase().includes('password')) { showError('password', message); handled = true; }
+            else {
+              // fallback: show toast for unknown fields
+              Toast.error(message);
+              handled = true;
+            }
+          });
+        } else if (typeof detail === 'string') {
+          Toast.error(detail);
+          handled = true;
+        }
+      }
+
+      if (!handled) {
+        const msg = err.message || 'Registration failed';
+        if (msg.toLowerCase().includes('email')) showError('email', msg);
+        else if (msg.toLowerCase().includes('username')) showError('username', msg);
+        else Toast.error(msg);
+      }
+    } finally {
+      setLoading(btn, false);
+    }
+  }
+</script>
+</body>
+</html>

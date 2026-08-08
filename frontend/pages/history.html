@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analysis History — Chandas</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .main { margin-left: 220px; padding-top: var(--nav-h); }
+    .sidebar { width: 220px; }
+    .page-content { padding: 28px 32px; max-width: 1100px; }
+
+    .history-filters {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .history-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all var(--t-fast);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .history-card:hover {
+      background: var(--c-surface-2);
+      border-color: var(--c-border-2);
+      transform: translateX(4px);
+    }
+
+    .history-card.favorite {
+      border-left: 3px solid var(--c-gold);
+    }
+
+    .history-meter-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      background: var(--c-brand-dim);
+      border: 1px solid rgba(124,106,240,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-deva);
+      font-size: 1.1rem;
+      color: var(--c-accent);
+      flex-shrink: 0;
+    }
+
+    .history-body { flex: 1; overflow: hidden; }
+
+    .history-verse {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--c-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .history-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--c-text-tertiary);
+      flex-wrap: wrap;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .conf-indicator {
+      width: 48px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--c-text-secondary);
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+
+<nav class="navbar">
+  <a href="/" class="navbar-brand"><div class="logo-icon">छ</div><span class="logo-devanagari">छन्दस्</span></a>
+  <ul class="navbar-nav">
+    <li><a href="/pages/analyze.html">◈ Analyze</a></li>
+    <li><a href="/pages/search.html">Browse Meters</a></li>
+    <li><a href="/pages/learn.html">Learn</a></li>
+    <li><a href="/pages/dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <div class="dropdown" id="nav-user-menu">
+      <button class="btn btn-secondary btn-sm" id="nav-user-btn"><span id="nav-user-name">User</span> ▾</button>
+      <div class="dropdown-menu hidden" id="nav-user-dropdown">
+        <a href="/pages/dashboard.html" class="dropdown-item">Dashboard</a>
+        <a href="/pages/history.html" class="dropdown-item">History</a>
+        <a href="/pages/profile.html" class="dropdown-item">Profile</a>
+        <a href="/pages/admin.html" class="dropdown-item hidden" id="nav-admin-link">Admin</a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="nav-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Analysis</div>
+    <a href="/pages/analyze.html" class="sidebar-item"><span class="sidebar-icon">◈</span> Analyze Verse</a>
+    <a href="/pages/history.html" class="sidebar-item active"><span class="sidebar-icon">⊡</span> History</a>
+    <a href="/pages/dashboard.html" class="sidebar-item"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Library</div>
+    <a href="/pages/search.html" class="sidebar-item"><span class="sidebar-icon">⊠</span> Browse Meters</a>
+    <a href="/pages/learn.html" class="sidebar-item"><span class="sidebar-icon">⊟</span> Learn</a>
+    <a href="/pages/compare.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> Compare</a>
+  </div>
+</div>
+
+<main class="main">
+  <div class="page-content">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1 class="page-title">Analysis History</h1>
+        <p class="page-subtitle">All your analyzed Sanskrit verses</p>
+      </div>
+      <a href="/pages/analyze.html" class="btn btn-gradient btn-sm">+ New Analysis</a>
+    </div>
+
+    <!-- Filters -->
+    <div class="history-filters">
+      <div class="search-box" style="flex:1;min-width:200px;">
+        <span class="search-icon">⊠</span>
+        <input type="text" class="form-input" id="search-input"
+               placeholder="Search by verse or meter…" oninput="debouncedSearch()"/>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.875rem;color:var(--c-text-secondary);cursor:pointer;">
+        <input type="checkbox" id="fav-filter" onchange="applyFilters()" style="accent-color:var(--c-brand);">
+        Favorites only
+      </label>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()" id="clear-all-btn" style="display:none;">
+        Clear all history
+      </button>
+    </div>
+
+    <!-- Count -->
+    <div id="result-count" style="font-size:0.875rem;color:var(--c-text-tertiary);margin-bottom:16px;">Loading…</div>
+
+    <!-- List -->
+    <div class="history-list" id="history-list">
+      <div class="empty-state" style="padding:60px;">
+        <div class="empty-icon">⊡</div>
+        <div class="empty-title">Loading history…</div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex justify-center gap-2 mt-6" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay hidden" id="delete-modal">
+  <div class="modal">
+    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">Delete Analysis?</h3>
+    <p style="color:var(--c-text-secondary);font-size:0.9rem;margin-bottom:24px;">This action cannot be undone.</p>
+    <div class="flex gap-3">
+      <button class="btn btn-danger flex-1" id="confirm-delete-btn">Delete</button>
+      <button class="btn btn-secondary flex-1" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  if (!requireAuth()) throw new Error('Redirecting');
+
+  const user = Auth.getUser();
+  document.getElementById('nav-user-name').textContent = user?.username || 'User';
+  document.getElementById('nav-user-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.getElementById('nav-user-dropdown').classList.toggle('hidden');
+  });
+
+  if (user && ['admin','superadmin'].includes(user.role)) {
+    document.getElementById('nav-admin-link').classList.remove('hidden');
+  }
+
+  let currentPage = 0;
+  const LIMIT = 15;
+  let pendingDeleteId = null;
+
+  const debouncedSearch = debounce(() => { currentPage = 0; loadHistory(); }, 350);
+  function applyFilters() { currentPage = 0; loadHistory(); }
+
+  async function loadHistory() {
+    const search = document.getElementById('search-input').value;
+    const favorites_only = document.getElementById('fav-filter').checked;
+
+    const params = { skip: currentPage * LIMIT, limit: LIMIT };
+    if (search) params.search = search;
+    if (favorites_only) params.favorites_only = true;
+
+    try {
+      const data = await AnalysisAPI.getHistory(params);
+      document.getElementById('result-count').textContent =
+        `${data.total} ${data.total === 1 ? 'analysis' : 'analyses'}`;
+
+      if (data.total > 0) {
+        document.getElementById('clear-all-btn').style.display = '';
+      }
+
+      renderHistory(data.items);
+      renderPagination(data.total);
+    } catch (err) {
+      Toast.error(err.message);
+    }
+  }
+
+  function renderHistory(items) {
+    const list = document.getElementById('history-list');
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="empty-state" style="padding:60px;">
+          <div class="empty-icon">⊡</div>
+          <div class="empty-title">No analyses found</div>
+          <div class="empty-desc">
+            ${document.getElementById('fav-filter').checked
+              ? 'You have no favorited analyses.'
+              : 'Start analyzing Sanskrit verses to build your history.'}
+          </div>
+          <a href="/pages/analyze.html" class="btn btn-primary" style="margin-top:16px;">Analyze a Verse →</a>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(item => `
+      <div class="history-card ${item.is_favorite ? 'favorite' : ''}" onclick="viewDetail(${item.id})">
+        <div class="history-meter-icon">
+          ${(item.matched_meter_name || '?')[0]}
+        </div>
+        <div class="history-body">
+          <div class="history-verse">${item.input_text}</div>
+          <div class="history-meta-row">
+            <span class="badge badge-brand" style="font-size:0.7rem;">${item.matched_meter_name || 'Unmatched'}</span>
+            <span>${item.script_type}</span>
+            <span>${formatDate(item.created_at)}</span>
+            ${item.title ? `<span class="badge badge-muted" style="font-size:0.7rem;">📌 ${item.title}</span>` : ''}
+          </div>
+        </div>
+        <div class="history-actions">
+          ${item.is_favorite ? '<span style="color:var(--c-gold);font-size:1rem;">★</span>' : ''}
+          <div class="conf-indicator">${item.confidence ? item.confidence + '%' : '—'}</div>
+          <button class="btn btn-ghost btn-sm btn-icon" title="Toggle favorite"
+                  onclick="event.stopPropagation();toggleFav(${item.id},${item.is_favorite})">
+            ${item.is_favorite ? '★' : '☆'}
+          </button>
+          <button class="btn btn-ghost btn-sm btn-icon" title="Re-analyze"
+                  onclick="event.stopPropagation();reanalyze('${item.input_text.replace(/'/g,"\\'")}')">
+            ↻
+          </button>
+          <button class="btn btn-danger btn-sm btn-icon" title="Delete"
+                  onclick="event.stopPropagation();confirmDelete(${item.id})">
+            ✕
+          </button>
+        </div>
+      </div>`).join('');
+  }
+
+  function renderPagination(total) {
+    const pages = Math.ceil(total / LIMIT);
+    const pg = document.getElementById('pagination');
+    if (pages <= 1) { pg.innerHTML = ''; return; }
+
+    pg.innerHTML = `
+      <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage === 0 ? 'disabled' : ''}>←</button>
+      <span style="font-size:0.875rem;color:var(--c-text-secondary);padding:0 8px;">
+        ${currentPage + 1} / ${pages}
+      </span>
+      <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= pages - 1 ? 'disabled' : ''}>→</button>`;
+  }
+
+  function goPage(p) { currentPage = p; loadHistory(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+  async function toggleFav(id, currentFav) {
+    try {
+      await AnalysisAPI.update(id, { is_favorite: !currentFav });
+      loadHistory();
+    } catch (err) { Toast.error(err.message); }
+  }
+
+  function viewDetail(id) {
+    window.location.href = `/pages/analysis-detail.html?id=${id}`;
+  }
+
+  function reanalyze(text) {
+    window.location.href = `/pages/analyze.html?text=${encodeURIComponent(text)}`;
+  }
+
+  function confirmDelete(id) {
+    pendingDeleteId = id;
+    document.getElementById('delete-modal').classList.remove('hidden');
+    document.getElementById('confirm-delete-btn').onclick = async () => {
+      try {
+        await AnalysisAPI.delete(pendingDeleteId);
+        Toast.success('Analysis deleted');
+        closeModal();
+        loadHistory();
+      } catch (err) { Toast.error(err.message); }
+    };
+  }
+
+  function closeModal() {
+    document.getElementById('delete-modal').classList.add('hidden');
+  }
+
+  async function clearAll() {
+    if (!confirm('Delete ALL your analysis history? This cannot be undone.')) return;
+    // No bulk delete API; user must delete individually
+    Toast.info('Please delete entries individually.');
+  }
+
+  loadHistory();
+</script>
+</body>
+</html>

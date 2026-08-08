@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analyze Verse — Chandas</title>
+  <meta name="description" content="Analyze Sanskrit verse for meter identification. Supports Devanagari, IAST, and ITRANS."/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .app-layout { display: flex; min-height: 100vh; }
+
+    .sidebar { width: 220px; }
+
+    .main { flex: 1; margin-left: 220px; padding-top: var(--nav-h); }
+
+    .analyze-layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      padding: 28px 32px;
+      max-width: 1400px;
+    }
+
+    /* Input Panel */
+    .input-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-panel-header {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--c-text-primary);
+    }
+
+    .verse-textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 16px;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      color: var(--c-text-primary);
+      font-family: var(--font-deva);
+      font-size: 1.15rem;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      transition: all var(--t-fast);
+    }
+
+    .verse-textarea:focus {
+      border-color: var(--c-brand);
+      box-shadow: 0 0 0 3px var(--c-brand-dim);
+    }
+
+    .verse-textarea::placeholder {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      color: var(--c-text-muted);
+    }
+
+    .script-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .script-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      background: var(--c-surface);
+      color: var(--c-text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--t-fast);
+      font-family: var(--font-sans);
+      text-align: center;
+    }
+
+    .script-btn:hover, .script-btn.active {
+      border-color: var(--c-brand);
+      background: var(--c-brand-dim);
+      color: var(--c-accent);
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: var(--c-text-tertiary);
+      text-align: right;
+    }
+
+    /* Sample verses */
+    .samples-section {
+      margin-top: 4px;
+    }
+
+    .samples-label {
+      font-size: 0.75rem;
+      color: var(--c-text-tertiary);
+      margin-bottom: 8px;
+    }
+
+    .sample-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: var(--c-surface-2);
+      border: 1px solid var(--c-border);
+      font-size: 0.75rem;
+      color: var(--c-text-secondary);
+      cursor: pointer;
+      margin: 3px;
+      transition: all var(--t-fast);
+      font-family: var(--font-deva);
+    }
+
+    .sample-chip:hover {
+      background: var(--c-brand-dim);
+      border-color: rgba(124,106,240,0.4);
+      color: var(--c-accent);
+    }
+
+    /* Results Panel */
+    .results-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .results-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      gap: 16px;
+      text-align: center;
+      color: var(--c-text-tertiary);
+    }
+
+    .results-empty .empty-icon { font-size: 4rem; opacity: 0.3; }
+    .results-empty h3 { font-size: 1.1rem; color: var(--c-text-secondary); }
+    .results-empty p { font-size: 0.875rem; max-width: 300px; line-height: 1.6; }
+
+    /* Top Match Card */
+    .match-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--t-normal);
+    }
+
+    .match-card.exact {
+      border-color: rgba(34,197,94,0.3);
+      background: rgba(34,197,94,0.04);
+    }
+
+    .match-card.high {
+      border-color: rgba(124,106,240,0.3);
+      background: rgba(124,106,240,0.04);
+    }
+
+    .match-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--c-brand), var(--c-accent-2));
+    }
+
+    .match-card.exact::before {
+      background: linear-gradient(90deg, var(--c-success), #4ade80);
+    }
+
+    .match-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .match-name-deva {
+      font-family: var(--font-deva);
+      font-size: 1.8rem;
+      color: var(--c-accent);
+      line-height: 1.2;
+    }
+
+    .match-name-iast {
+      font-size: 0.9rem;
+      color: var(--c-text-secondary);
+      margin-top: 4px;
+    }
+
+    .match-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    /* Confidence Ring */
+    .conf-ring-container {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 16px;
+      background: var(--c-bg-2);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .conf-ring svg { transform: rotate(-90deg); flex-shrink: 0; }
+
+    .conf-details { flex: 1; }
+    .conf-pct { font-size: 1.75rem; font-weight: 800; color: var(--c-text-primary); }
+    .conf-label { font-size: 0.75rem; color: var(--c-text-tertiary); }
+    .conf-summary { font-size: 0.875rem; color: var(--c-text-secondary); line-height: 1.6; margin-top: 4px; }
+
+    /* Pattern Comparison */
+    .pattern-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      background: var(--c-bg-2);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .pattern-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pattern-row-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--c-text-tertiary);
+      width: 80px;
+      flex-shrink: 0;
+    }
+
+    .pattern-chars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    /* Syllable breakdown per pada */
+    .pada-section {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .pada-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .pada-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--c-text-secondary);
+    }
+
+    .pada-text {
+      font-family: var(--font-deva);
+      font-size: 0.95rem;
+      color: var(--c-text-tertiary);
+    }
+
+    .syllables-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tooltip */
+    .syllable-block[title]:hover::after {
+      content: attr(title);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--c-bg-1);
+      border: 1px solid var(--c-border-2);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      color: var(--c-text-secondary);
+      z-index: 50;
+      box-shadow: var(--shadow-md);
+      pointer-events: none;
+    }
+
+    .syllable-block { position: relative; }
+
+    /* Alternates */
+    .alternates-section {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .alternate-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--c-border);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+
+    .alternate-row:last-child { border-bottom: none; }
+    .alternate-row:hover { background: var(--c-surface-2); border-radius: var(--radius-sm); padding-left: 8px; }
+
+    .alt-name { font-weight: 600; font-size: 0.875rem; color: var(--c-text-primary); flex: 1; }
+    .alt-deva { font-family: var(--font-deva); font-size: 0.9rem; color: var(--c-text-tertiary); }
+
+    .mini-conf-bar {
+      width: 80px;
+      height: 4px;
+      background: var(--c-surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-conf-fill {
+      height: 100%;
+      background: var(--c-brand);
+      border-radius: 999px;
+    }
+
+    /* Explanation box */
+    .explanation-box {
+      background: var(--c-brand-dim);
+      border: 1px solid rgba(124,106,240,0.25);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.875rem;
+      color: var(--c-text-secondary);
+      line-height: 1.7;
+    }
+
+    .explanation-box strong { color: var(--c-accent); }
+
+    /* Loading overlay */
+    .loading-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      gap: 20px;
+    }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.875rem;
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--c-text-tertiary);
+      transition: all var(--t-normal);
+    }
+
+    .loading-step.active {
+      color: var(--c-accent);
+    }
+
+    .loading-step.done {
+      color: var(--c-success);
+    }
+
+    .step-indicator {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+    }
+
+    .loading-step.active .step-indicator {
+      border-color: var(--c-brand);
+      animation: pulse 1s infinite;
+    }
+
+    .loading-step.done .step-indicator::before {
+      content: '✓';
+      font-size: 0.75rem;
+    }
+
+    /* Meter info sidebar */
+    .meter-info-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .meter-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--c-border);
+      font-size: 0.875rem;
+    }
+
+    .meter-info-row:last-child { border-bottom: none; }
+    .meter-info-key { color: var(--c-text-tertiary); flex-shrink: 0; margin-right: 12px; }
+    .meter-info-val { color: var(--c-text-secondary); text-align: right; font-family: var(--font-mono); font-size: 0.82rem; }
+
+    @media (max-width: 1024px) {
+      .analyze-layout { grid-template-columns: 1fr; }
+      .main { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <div class="logo-icon">छ</div>
+    <span class="logo-devanagari">छन्दस्</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="/pages/analyze.html" class="active">◈ Analyze</a></li>
+    <li><a href="/pages/search.html">Browse Meters</a></li>
+    <li><a href="/pages/learn.html">Learn</a></li>
+    <li><a href="/pages/compare.html">Compare</a></li>
+    <li><a href="/pages/dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <a href="/pages/login.html" class="btn btn-ghost btn-sm" id="nav-login-btn">Sign In</a>
+    <div class="dropdown hidden" id="nav-user-menu">
+      <button class="btn btn-secondary btn-sm" id="nav-user-btn">
+        <span id="nav-user-name">User</span> ▾
+      </button>
+      <div class="dropdown-menu hidden" id="nav-user-dropdown">
+        <a href="/pages/dashboard.html" class="dropdown-item">Dashboard</a>
+        <a href="/pages/history.html" class="dropdown-item">History</a>
+        <a href="/pages/profile.html" class="dropdown-item">Profile</a>
+        <a href="/pages/admin.html" class="dropdown-item hidden" id="nav-admin-link">Admin Panel</a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="nav-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Analysis</div>
+    <a href="/pages/analyze.html" class="sidebar-item active">
+      <span class="sidebar-icon">◈</span> Analyze Verse
+    </a>
+    <a href="/pages/history.html" class="sidebar-item">
+      <span class="sidebar-icon">⊡</span> History
+    </a>
+    <a href="/pages/dashboard.html" class="sidebar-item">
+      <span class="sidebar-icon">⊞</span> Dashboard
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Library</div>
+    <a href="/pages/search.html" class="sidebar-item">
+      <span class="sidebar-icon">⊠</span> Browse Meters
+    </a>
+    <a href="/pages/learn.html" class="sidebar-item">
+      <span class="sidebar-icon">⊟</span> Learn
+    </a>
+    <a href="/pages/compare.html" class="sidebar-item">
+      <span class="sidebar-icon">⊡</span> Compare
+    </a>
+  </div>
+</div>
+
+<main class="main">
+  <div class="analyze-layout">
+
+    <!-- ── Input Panel ── -->
+    <div class="input-panel">
+      <div class="page-header" style="margin-bottom:0;">
+        <h1 class="page-title" style="font-size:1.3rem;">◈ Analyze Sanskrit Verse</h1>
+        <p class="page-subtitle" style="font-size:0.8rem;">Enter any verse in Devanagari, IAST, or ITRANS</p>
+      </div>
+
+      <!-- Script selector -->
+      <div>
+        <div class="form-label" style="margin-bottom:8px;">Script (Auto-detect if unselected)</div>
+        <div class="script-selector">
+          <button class="script-btn active" id="script-auto" onclick="setScript('auto')">Auto</button>
+          <button class="script-btn" id="script-devanagari" onclick="setScript('devanagari')">देव</button>
+          <button class="script-btn" id="script-iast" onclick="setScript('iast')">IAST</button>
+          <button class="script-btn" id="script-itrans" onclick="setScript('itrans')">ITRANS</button>
+        </div>
+      </div>
+
+      <!-- Verse input -->
+      <div>
+        <textarea class="verse-textarea" id="verse-input"
+          placeholder="Enter Sanskrit verse here...&#10;&#10;Example (Devanagari):&#10;कश्चित्कान्ताविरहगुरुणा स्वाधिकारात्प्रमत्तः&#10;&#10;Example (IAST):&#10;kaścitkāntāvirahaguruṇā svādhikārātpramattaḥ"
+          maxlength="2000" oninput="updateCharCount(this)"></textarea>
+        <div class="flex justify-between mt-2">
+          <span class="char-count" id="char-count">0 / 2000</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearInput()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Analyze button -->
+      <button class="btn btn-gradient w-full" id="analyze-btn" onclick="analyzeVerse()" style="padding:14px;">
+        ◈ Identify Meter
+      </button>
+
+      <!-- Sample verses -->
+      <div class="samples-section">
+        <div class="samples-label">Try a sample verse:</div>
+        <div id="samples-container">
+          <span class="sample-chip" onclick="loadSample(0)">कश्चित्कान्ता… (Mandākrāntā)</span>
+          <span class="sample-chip" onclick="loadSample(1)">धर्मक्षेत्रे… (Anushtubh)</span>
+          <span class="sample-chip" onclick="loadSample(2)">Meghadūta (IAST)</span>
+          <span class="sample-chip" onclick="loadSample(3)">Gāyatrī Mantra</span>
+          <span class="sample-chip" onclick="loadSample(4)">Totakāshtakam</span>
+        </div>
+      </div>
+
+      <!-- Analysis info -->
+      <div class="card card-sm" style="font-size:0.8rem;color:var(--c-text-tertiary);">
+        <div class="flex items-center gap-2 mb-2" style="font-weight:600;color:var(--c-text-secondary);">
+          ℹ Rules applied
+        </div>
+        <div style="line-height:1.8;">
+          • Long vowel (ā ī ū e ai o au) → Guru<br/>
+          • Short + anusvara (ṃ) or visarga (ḥ) → Guru<br/>
+          • Short + conjunct consonants → Guru<br/>
+          • All others → Laghu
+        </div>
+      </div>
+
+      <!-- Saved indicator -->
+      <div id="save-indicator" class="hidden card card-sm" style="font-size:0.8rem;">
+        <div class="flex items-center justify-between">
+          <span style="color:var(--c-success);">✓ Saved to history</span>
+          <a id="save-history-link" href="/pages/history.html" class="btn btn-ghost btn-sm" style="font-size:0.75rem;">View History</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Results Panel ── -->
+    <div class="results-panel" id="results-panel">
+
+      <!-- Empty state -->
+      <div class="results-empty" id="empty-state">
+        <div class="empty-icon">छ</div>
+        <h3>Ready to Analyze</h3>
+        <p>Enter a Sanskrit verse on the left and click "Identify Meter" to begin the analysis.</p>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center;">
+          <span class="badge badge-brand">Laghu/Guru Classification</span>
+          <span class="badge badge-success">Pattern Matching</span>
+          <span class="badge badge-info">Confidence Scoring</span>
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div class="loading-overlay hidden" id="loading-state">
+        <div class="spinner spinner-lg"></div>
+        <div class="loading-steps" id="loading-steps">
+          <div class="loading-step" id="step-normalize">
+            <div class="step-indicator">1</div> Normalizing text
+          </div>
+          <div class="loading-step" id="step-syllabify">
+            <div class="step-indicator">2</div> Syllabifying (Akshara segmentation)
+          </div>
+          <div class="loading-step" id="step-classify">
+            <div class="step-indicator">3</div> Classifying Laghu/Guru
+          </div>
+          <div class="loading-step" id="step-match">
+            <div class="step-indicator">4</div> Matching against meter database
+          </div>
+        </div>
+      </div>
+
+      <!-- Results content -->
+      <div id="results-content" class="hidden" style="display:none;flex-direction:column;gap:20px;">
+        <!-- Top match -->
+        <div class="match-card" id="top-match-card">
+          <div class="match-header">
+            <div>
+              <div class="match-name-deva" id="match-name-deva">—</div>
+              <div class="match-name-iast" id="match-name-iast">—</div>
+            </div>
+            <div class="match-badges">
+              <span id="match-exact-badge" class="badge badge-success hidden">✓ Exact Match</span>
+              <span id="match-conf-badge" class="badge badge-brand">—% confidence</span>
+            </div>
+          </div>
+
+          <!-- Confidence Ring -->
+          <div class="conf-ring-container">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+              <circle cx="40" cy="40" r="34" fill="none" stroke="url(#confGrad)" stroke-width="8"
+                      stroke-linecap="round"
+                      stroke-dasharray="213.6" id="conf-arc"
+                      stroke-dashoffset="213.6"/>
+              <defs>
+                <linearGradient id="confGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#7c6af0"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div style="position:absolute;left:0;top:0;width:80px;height:80px;display:flex;align-items:center;justify-content:center;position:relative;">
+              <div style="text-align:center;position:absolute;">
+                <div class="conf-pct" id="conf-pct-text">—</div>
+                <div class="conf-label">confidence</div>
+              </div>
+            </div>
+            <div class="conf-details" style="margin-left:0;">
+              <div class="conf-summary" id="conf-summary">—</div>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;" id="conf-meta">
+              </div>
+            </div>
+          </div>
+
+          <!-- Pattern comparison -->
+          <div class="pattern-compare" id="pattern-compare">
+            <div class="pattern-row">
+              <div class="pattern-row-label">Input</div>
+              <div class="pattern-chars" id="pattern-input-chars"></div>
+            </div>
+            <div class="pattern-row">
+              <div class="pattern-row-label">Canonical</div>
+              <div class="pattern-chars" id="pattern-meter-chars"></div>
+            </div>
+          </div>
+
+          <!-- Explanation -->
+          <div class="explanation-box" id="explanation-text">
+            —
+          </div>
+
+          <!-- Meter info -->
+          <div style="margin-top:16px;" id="meter-info-container"></div>
+
+          <!-- Actions -->
+          <div class="flex gap-2 mt-4" style="flex-wrap:wrap;">
+            <a id="learn-more-btn" href="#" class="btn btn-secondary btn-sm">Learn about this meter →</a>
+            <button class="btn btn-ghost btn-sm" onclick="toggleFavorite()" id="fav-btn">☆ Favorite Meter</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyResult()">⊡ Copy Result</button>
+            <button class="btn btn-ghost btn-sm" onclick="shareResult()">⊠ Share</button>
+          </div>
+        </div>
+
+        <!-- Syllable breakdown per pada -->
+        <div class="pada-section">
+          <div style="font-size:1rem;font-weight:700;margin-bottom:16px;color:var(--c-text-primary);">
+            Syllable Breakdown
+            <span class="badge badge-muted" style="margin-left:8px;" id="total-syllables-badge">0 syllables</span>
+          </div>
+          <div id="padas-container" style="display:flex;flex-direction:column;gap:20px;"></div>
+        </div>
+
+        <!-- Alternate matches -->
+        <div class="alternates-section" id="alternates-section">
+          <div style="font-size:1rem;font-weight:700;margin-bottom:12px;color:var(--c-text-primary);">
+            Alternate Matches
+          </div>
+          <div id="alternates-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+  let currentScript = null;
+  let currentResult = null;
+
+  const SAMPLES = [
+    {
+      text: 'कश्चित्कान्ताविरहगुरुणा स्वाधिकारात्प्रमत्तः\nशापेनास्तंगमितमहिमा वर्षभोग्येण भर्तुः।\nयक्षश्चक्रे जनकतनयास्नानपुण्योदकेषु\nस्निग्धच्छायातरुषु वसतिं रामगिर्याश्रमेषु॥',
+      label: 'Meghadūta 1.1 (Mandākrāntā)',
+      script: 'devanagari'
+    },
+    {
+      text: 'धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः।\nमामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय॥',
+      label: 'Gītā 1.1 (Anushtubh)',
+      script: 'devanagari'
+    },
+    {
+      text: 'kaścitkāntāvirahaguruṇā svādhikārātpramattaḥ\nśāpenāstaṃgamitamahimā varṣabhogyeṇa bhartuḥ',
+      label: 'Meghadūta (IAST)',
+      script: 'iast'
+    },
+    {
+      text: 'tat savitur vareNyaM bhargo devasya dhImahi dhiyo yo naH prachodayAt',
+      label: 'Gāyatrī Mantra (ITRANS)',
+      script: 'itrans'
+    },
+    {
+      text: 'विदिताखिलशास्त्रसुधाजलधे महितोपनिषत्कथिताधिगमे।\nहृदये कलये विमलं चरणं भव शंकर देशिक मे शरणम्॥',
+      label: 'Totakāshtakam (Totaka)',
+      script: 'devanagari'
+    }
+  ];
+
+  function setScript(s) {
+    currentScript = s === 'auto' ? null : s;
+    document.querySelectorAll('.script-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`script-${s}`).classList.add('active');
+  }
+
+  function updateCharCount(ta) {
+    document.getElementById('char-count').textContent = `${ta.value.length} / 2000`;
+  }
+
+  function clearInput() {
+    document.getElementById('verse-input').value = '';
+    updateCharCount(document.getElementById('verse-input'));
+    showEmpty();
+  }
+
+  function loadSample(idx) {
+    const s = SAMPLES[idx];
+    document.getElementById('verse-input').value = s.text;
+    updateCharCount(document.getElementById('verse-input'));
+    setScript(s.script || 'auto');
+    document.getElementById('verse-input').focus();
+  }
+
+  function showEmpty() {
+    document.getElementById('empty-state').classList.remove('hidden');
+    document.getElementById('loading-state').classList.add('hidden');
+    document.getElementById('results-content').style.display = 'none';
+    document.getElementById('results-content').classList.add('hidden');
+    document.getElementById('save-indicator').classList.add('hidden');
+  }
+
+  function showLoading() {
+    document.getElementById('empty-state').classList.add('hidden');
+    document.getElementById('loading-state').classList.remove('hidden');
+    document.getElementById('results-content').style.display = 'none';
+    document.getElementById('results-content').classList.add('hidden');
+
+    // Animate loading steps
+    const steps = ['step-normalize','step-syllabify','step-classify','step-match'];
+    let i = 0;
+    steps.forEach(s => {
+      const el = document.getElementById(s);
+      el.classList.remove('active','done');
+    });
+
+    const timer = setInterval(() => {
+      if (i < steps.length) {
+        if (i > 0) document.getElementById(steps[i-1]).classList.add('done');
+        document.getElementById(steps[i]).classList.add('active');
+        i++;
+      } else {
+        clearInterval(timer);
+      }
+    }, 400);
+
+    return timer;
+  }
+
+  function showResults(result) {
+    document.getElementById('empty-state').classList.add('hidden');
+    document.getElementById('loading-state').classList.add('hidden');
+    const rc = document.getElementById('results-content');
+    rc.classList.remove('hidden');
+    rc.style.display = 'flex';
+    rc.classList.add('fade-in');
+
+    currentResult = result;
+
+    if (!result.success || !result.top_match) {
+      Toast.error(result.error || 'Analysis failed. Please check your input.');
+      showEmpty();
+      return;
+    }
+
+    const top = result.top_match;
+
+    // Name
+    document.getElementById('match-name-deva').textContent = top.meter_name_devanagari || top.meter_name;
+    document.getElementById('match-name-iast').textContent = top.meter_name;
+
+    // Confidence
+    const conf = top.confidence;
+    document.getElementById('match-conf-badge').textContent = `${conf}% confidence`;
+    document.getElementById('conf-pct-text').textContent = `${conf}%`;
+
+    // Ring animation
+    setTimeout(() => {
+      const arc = document.getElementById('conf-arc');
+      const circumference = 213.6;
+      const offset = circumference * (1 - conf / 100);
+      arc.style.strokeDashoffset = offset;
+      arc.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    }, 100);
+
+    // Color ring based on confidence
+    if (conf >= 90) {
+      document.getElementById('top-match-card').className = 'match-card exact';
+    } else if (conf >= 70) {
+      document.getElementById('top-match-card').className = 'match-card high';
+    } else {
+      document.getElementById('top-match-card').className = 'match-card';
+    }
+
+    // Exact badge
+    if (top.is_exact) {
+      document.getElementById('match-exact-badge').classList.remove('hidden');
+    } else {
+      document.getElementById('match-exact-badge').classList.add('hidden');
+    }
+
+    // Meta
+    document.getElementById('conf-meta').innerHTML = `
+      <span class="badge badge-muted">${result.syllables_per_pada} syl/pāda</span>
+      <span class="badge badge-muted">${result.padas.length} pādas</span>
+      <span class="badge badge-brand">${result.script_type}</span>
+    `;
+
+    // Confidence summary (from explanation)
+    document.getElementById('conf-summary').textContent =
+      top.explanation.split('.')[0] + '.';
+
+    // Pattern comparison
+    const inputChars = document.getElementById('pattern-input-chars');
+    const meterChars = document.getElementById('pattern-meter-chars');
+    inputChars.innerHTML = renderPatternHTML(top.pattern_input);
+    meterChars.innerHTML = renderPatternHTML(top.pattern_meter);
+
+    // Explanation
+    document.getElementById('explanation-text').innerHTML =
+      top.explanation.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+    // Meter info (fetch from DB)
+    loadMeterInfo(top.meter_id);
+
+    // Learn more link
+    document.getElementById('learn-more-btn').href = `/pages/learn.html?id=${top.meter_id}`;
+
+    // Syllable breakdown
+    renderPadas(result.padas, top.mismatched_positions);
+
+    // Total syllables badge
+    document.getElementById('total-syllables-badge').textContent =
+      `${result.total_syllables} total syllables`;
+
+    // Alternates
+    renderAlternates(result.alternate_matches);
+
+    // Saved indicator
+    if (result.analysis_id) {
+      const ind = document.getElementById('save-indicator');
+      ind.classList.remove('hidden');
+    }
+  }
+
+  async function loadMeterInfo(meterId) {
+    if (!meterId) return;
+    try {
+      const m = await ChandasAPI.get(meterId);
+      const container = document.getElementById('meter-info-container');
+      container.innerHTML = `
+        <div class="meter-info-card">
+          <div class="card-title" style="margin-bottom:12px;">Meter Details</div>
+          <div class="meter-info-row">
+            <span class="meter-info-key">Category</span>
+            <span class="meter-info-val">${m.category || '—'}</span>
+          </div>
+          <div class="meter-info-row">
+            <span class="meter-info-key">Family</span>
+            <span class="meter-info-val">${m.family || '—'}</span>
+          </div>
+          <div class="meter-info-row">
+            <span class="meter-info-key">Gaṇa Formula</span>
+            <span class="meter-info-val">${m.gana_formula || '—'}</span>
+          </div>
+          <div class="meter-info-row">
+            <span class="meter-info-key">Difficulty</span>
+            <span class="meter-info-val">${m.difficulty || '—'}</span>
+          </div>
+          <div class="meter-info-row">
+            <span class="meter-info-key">Canonical Uses</span>
+            <span class="meter-info-val" style="max-width:200px;white-space:normal;text-align:right;font-size:0.8rem;font-family:var(--font-sans);">
+              ${(m.classical_usage || '').slice(0,120)}${m.classical_usage && m.classical_usage.length > 120 ? '…' : ''}
+            </span>
+          </div>
+        </div>`;
+
+      // Update fav button
+      const favBtn = document.getElementById('fav-btn');
+      if (m.is_favorited) {
+        favBtn.textContent = '★ Unfavorite Meter';
+        favBtn.dataset.favorited = 'true';
+      } else {
+        favBtn.textContent = '☆ Favorite Meter';
+        favBtn.dataset.favorited = 'false';
+      }
+      favBtn.dataset.meterId = meterId;
+    } catch {}
+  }
+
+  function renderPadas(padas, mismatchedPositions = []) {
+    const container = document.getElementById('padas-container');
+    const mismatchSet = new Set(mismatchedPositions);
+    container.innerHTML = padas.map((pada, pi) => {
+      const syllablesHTML = pada.syllables.map((s, si) => {
+        const cls = s.weight === 'G' ? 'guru' : 'laghu';
+        const isMismatch = mismatchSet.has(pi * pada.syllables.length + si);
+        return `
+          <div class="syllable-block ${cls}${isMismatch ? ' mismatch' : ''}" title="${s.reason}">
+            <div class="syllable-text">${s.text || '?'}</div>
+            <div class="syllable-weight">${s.weight}</div>
+          </div>`;
+      }).join('');
+
+      const pNo = ['I','II','III','IV'][pi] || (pi + 1);
+      return `
+        <div>
+          <div class="pada-header">
+            <div class="pada-title">Pāda ${pNo}</div>
+            <div class="pada-text" style="font-size:0.8rem;color:var(--c-text-muted);">
+              ${pada.syllable_count} syllables · <span class="font-mono" style="font-size:0.78rem;">${pada.pattern}</span>
+            </div>
+          </div>
+          <div class="syllables-row">${syllablesHTML}</div>
+        </div>`;
+    }).join('<div class="divider" style="margin:8px 0;"></div>');
+  }
+
+  function renderAlternates(alts) {
+    const container = document.getElementById('alternates-container');
+    const section = document.getElementById('alternates-section');
+
+    if (!alts || alts.length === 0) {
+      section.classList.add('hidden');
+      return;
+    }
+
+    section.classList.remove('hidden');
+    container.innerHTML = alts.map(a => `
+      <div class="alternate-row" onclick="window.location='/pages/learn.html?id=${a.meter_id}'">
+        <div>
+          <div class="alt-name">${a.meter_name}</div>
+          <div class="alt-deva">${a.meter_name_devanagari || ''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="mini-conf-bar">
+            <div class="mini-conf-fill" style="width:${a.confidence}%"></div>
+          </div>
+          <span style="font-size:0.8rem;font-family:var(--font-mono);color:var(--c-text-secondary);">${a.confidence}%</span>
+        </div>
+      </div>`).join('');
+  }
+
+  async function analyzeVerse() {
+    const text = document.getElementById('verse-input').value.trim();
+    if (!text || text.length < 5) {
+      Toast.warning('Please enter at least 5 characters of Sanskrit text.');
+      return;
+    }
+
+    const btn = document.getElementById('analyze-btn');
+    setLoading(btn, true);
+    const timer = showLoading();
+
+    try {
+      const result = await AnalysisAPI.analyze(text, currentScript);
+      clearInterval(timer);
+      showResults(result);
+    } catch (err) {
+      clearInterval(timer);
+      showEmpty();
+      Toast.error(err.message || 'Analysis failed. Is the backend running?');
+    } finally {
+      setLoading(btn, false);
+    }
+  }
+
+  async function toggleFavorite() {
+    const btn = document.getElementById('fav-btn');
+    const meterId = btn.dataset.meterId;
+    if (!meterId) return;
+    if (!Auth.isLoggedIn()) {
+      Toast.info('Sign in to favorite meters');
+      return;
+    }
+    try {
+      const res = await ChandasAPI.toggleFavorite(meterId);
+      const isFav = btn.dataset.favorited === 'true';
+      btn.dataset.favorited = isFav ? 'false' : 'true';
+      btn.textContent = isFav ? '☆ Favorite Meter' : '★ Unfavorite Meter';
+      Toast.success(res.message);
+    } catch (err) {
+      Toast.error(err.message);
+    }
+  }
+
+  function copyResult() {
+    if (!currentResult) return;
+    const top = currentResult.top_match;
+    const text = `Chandas Analysis Result
+Meter: ${top?.meter_name || 'Unknown'} (${top?.meter_name_devanagari || ''})
+Confidence: ${top?.confidence || 0}%
+Pattern: ${top?.pattern_input || ''}
+Syllables/pāda: ${currentResult.syllables_per_pada}
+Script: ${currentResult.script_type}
+IAST: ${currentResult.iast_text}`;
+    navigator.clipboard.writeText(text).then(() => Toast.success('Copied to clipboard'));
+  }
+
+  function shareResult() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => Toast.success('URL copied to clipboard'));
+  }
+
+  // User menu toggle
+  const userBtn = document.getElementById('nav-user-btn');
+  if (userBtn) {
+    userBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById('nav-user-dropdown');
+      menu.classList.toggle('hidden');
+    });
+  }
+
+  // Keyboard shortcut: Enter in textarea
+  document.getElementById('verse-input').addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') analyzeVerse();
+  });
+
+  // On load
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('text')) {
+    document.getElementById('verse-input').value = decodeURIComponent(params.get('text'));
+    updateCharCount(document.getElementById('verse-input'));
+  }
+</script>
+</body>
+</html>

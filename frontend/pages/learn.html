@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Learn Sanskrit Meters — Chandas</title>
+  <meta name="description" content="Learn about classical Sanskrit meters, their patterns, rules, and historical usage."/>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .main { margin-left: 220px; padding-top: var(--nav-h); }
+    .sidebar { width: 220px; }
+    .learn-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; padding: 28px 32px; max-width: 1300px; }
+
+    /* Meter detail */
+    .meter-hero {
+      background: linear-gradient(135deg, rgba(124,106,240,0.12), rgba(6,182,212,0.08));
+      border: 1px solid rgba(124,106,240,0.2);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .meter-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c-brand), var(--c-accent-2), transparent);
+    }
+
+    .meter-hero-deva {
+      font-family: var(--font-deva);
+      font-size: 4rem;
+      color: var(--c-accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .meter-hero-iast {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--c-text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .meter-badges-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .meter-desc-text {
+      color: var(--c-text-secondary);
+      font-size: 0.925rem;
+      line-height: 1.8;
+    }
+
+    /* Pattern visualizer */
+    .pattern-vis {
+      background: var(--c-bg-2);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .pattern-vis-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--c-text-tertiary);
+      margin-bottom: 16px;
+    }
+
+    .pattern-vis-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pv-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pv-num {
+      font-size: 0.65rem;
+      color: var(--c-text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .pv-weight {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+      font-family: var(--font-mono);
+    }
+
+    .pv-weight.G {
+      background: var(--c-guru-bg);
+      color: var(--c-guru);
+      border: 1px solid rgba(167,139,250,0.3);
+    }
+
+    .pv-weight.L {
+      background: var(--c-laghu-bg);
+      color: var(--c-laghu);
+      border: 1px solid rgba(52,211,153,0.3);
+    }
+
+    .pv-weight.X {
+      background: var(--c-surface-2);
+      color: var(--c-text-tertiary);
+      border: 1px solid var(--c-border);
+    }
+
+    /* Example verses */
+    .example-card {
+      background: var(--c-bg-2);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .example-verse {
+      font-family: var(--font-deva);
+      font-size: 1.1rem;
+      color: var(--c-text-primary);
+      line-height: 1.8;
+      margin-bottom: 8px;
+    }
+
+    .example-transliteration {
+      font-size: 0.875rem;
+      color: var(--c-text-secondary);
+      font-style: italic;
+      margin-bottom: 4px;
+    }
+
+    .example-translation {
+      font-size: 0.82rem;
+      color: var(--c-text-tertiary);
+    }
+
+    .example-source {
+      font-size: 0.75rem;
+      color: var(--c-accent);
+      margin-top: 4px;
+    }
+
+    /* Sidebar meters list */
+    .meters-sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 20px);
+      max-height: calc(100vh - var(--nav-h) - 40px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .meter-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--t-fast);
+      text-decoration: none;
+      color: var(--c-text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .meter-nav-item:hover, .meter-nav-item.active {
+      background: var(--c-brand-dim);
+      color: var(--c-accent);
+    }
+
+    .meter-nav-deva {
+      font-family: var(--font-deva);
+      font-size: 1rem;
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .info-item {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .info-item-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--c-text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-item-value {
+      font-size: 0.925rem;
+      color: var(--c-text-primary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 1024px) {
+      .learn-layout { grid-template-columns: 1fr; }
+      .meters-sidebar { position: static; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="bg-orb-3"></div></div>
+
+<nav class="navbar">
+  <a href="/" class="navbar-brand"><div class="logo-icon">छ</div><span class="logo-devanagari">छन्दस्</span></a>
+  <ul class="navbar-nav">
+    <li><a href="/pages/analyze.html">◈ Analyze</a></li>
+    <li><a href="/pages/search.html">Browse Meters</a></li>
+    <li><a href="/pages/learn.html" class="active">Learn</a></li>
+    <li><a href="/pages/compare.html">Compare</a></li>
+    <li><a href="/pages/dashboard.html">Dashboard</a></li>
+  </ul>
+  <div class="navbar-actions">
+    <a href="/pages/login.html" class="btn btn-ghost btn-sm" id="nav-login-btn">Sign In</a>
+    <div class="dropdown hidden" id="nav-user-menu">
+      <button class="btn btn-secondary btn-sm" id="nav-user-btn"><span id="nav-user-name">User</span> ▾</button>
+      <div class="dropdown-menu hidden" id="nav-user-dropdown">
+        <a href="/pages/dashboard.html" class="dropdown-item">Dashboard</a>
+        <a href="/pages/profile.html" class="dropdown-item">Profile</a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="nav-logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Analysis</div>
+    <a href="/pages/analyze.html" class="sidebar-item"><span class="sidebar-icon">◈</span> Analyze Verse</a>
+    <a href="/pages/history.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> History</a>
+    <a href="/pages/dashboard.html" class="sidebar-item"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Library</div>
+    <a href="/pages/search.html" class="sidebar-item"><span class="sidebar-icon">⊠</span> Browse Meters</a>
+    <a href="/pages/learn.html" class="sidebar-item active"><span class="sidebar-icon">⊟</span> Learn</a>
+    <a href="/pages/compare.html" class="sidebar-item"><span class="sidebar-icon">⊡</span> Compare</a>
+  </div>
+</div>
+
+<main class="main">
+  <div class="learn-layout">
+
+    <!-- Main content -->
+    <div>
+      <div id="loading-state" class="flex items-center justify-center" style="min-height:400px;">
+        <div class="spinner spinner-lg"></div>
+      </div>
+
+      <div id="meter-detail" class="hidden">
+        <!-- Hero -->
+        <div class="meter-hero">
+          <div class="meter-hero-deva" id="detail-deva">—</div>
+          <div class="meter-hero-iast" id="detail-name">—</div>
+          <div class="meter-badges-row" id="detail-badges"></div>
+          <div class="meter-desc-text" id="detail-desc">—</div>
+
+          <div class="flex gap-3 mt-4" style="flex-wrap:wrap;">
+            <a id="analyze-this-btn" href="#" class="btn btn-gradient btn-sm">Try Analyzing a Verse →</a>
+            <button id="fav-btn" class="btn btn-ghost btn-sm" onclick="toggleFav()">☆ Add to Favorites</button>
+            <a id="compare-btn" href="#" class="btn btn-ghost btn-sm">Compare with Another →</a>
+          </div>
+        </div>
+
+        <!-- Info grid -->
+        <div class="info-grid" id="info-grid"></div>
+
+        <!-- Pattern visualizer -->
+        <div class="pattern-vis">
+          <div class="pattern-vis-title">Canonical Pattern (Laghu/Guru per pāda)</div>
+          <div class="pattern-vis-row" id="pattern-vis-row"></div>
+          <div style="display:flex;gap:16px;font-size:0.8rem;color:var(--c-text-tertiary);">
+            <span><span style="color:var(--c-guru);font-weight:700;">G</span> = Guru (heavy)</span>
+            <span><span style="color:var(--c-laghu);font-weight:700;">L</span> = Laghu (light)</span>
+            <span><span style="color:var(--c-text-muted);">X</span> = Anceps (free)</span>
+          </div>
+        </div>
+
+        <!-- Gaṇa formula -->
+        <div class="card" style="margin-bottom:20px;" id="gana-section">
+          <div class="card-header"><div class="card-title">Gaṇa Formula</div></div>
+          <div id="gana-content"></div>
+        </div>
+
+        <!-- Rules -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header"><div class="card-title">Prosody Rules</div></div>
+          <div id="rules-content" style="color:var(--c-text-secondary);font-size:0.9rem;line-height:1.8;"></div>
+        </div>
+
+        <!-- Examples -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div class="card-title">Classical Examples</div>
+          </div>
+          <div id="examples-content"></div>
+        </div>
+
+        <!-- Origin & Usage -->
+        <div class="info-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Origin</div></div>
+            <div id="origin-content" style="color:var(--c-text-secondary);font-size:0.875rem;line-height:1.7;"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Classical Usage</div></div>
+            <div id="usage-content" style="color:var(--c-text-secondary);font-size:0.875rem;line-height:1.7;"></div>
+          </div>
+        </div>
+
+        <!-- Related meters -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><div class="card-title">Related Meters</div></div>
+          <div id="related-content" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <!-- Reference -->
+        <div style="margin-top:20px;padding:14px 18px;border:1px solid var(--c-border);border-radius:var(--radius-md);font-size:0.82rem;color:var(--c-text-tertiary);">
+          <span style="font-weight:600;color:var(--c-text-secondary);">Reference: </span>
+          <span id="ref-content">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meters sidebar -->
+    <div>
+      <div class="card meters-sidebar">
+        <div class="card-header">
+          <div class="card-title">All Meters</div>
+          <a href="/pages/search.html" class="btn btn-ghost btn-sm" style="font-size:0.75rem;">Browse →</a>
+        </div>
+        <div style="margin-bottom:10px;">
+          <input type="text" class="form-input" placeholder="Filter…" id="meter-filter"
+                 oninput="filterMeters(this.value)" style="font-size:0.82rem;padding:7px 12px;"/>
+        </div>
+        <div id="meters-nav" style="display:flex;flex-direction:column;gap:2px;max-height:500px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/api.js"></script>
+<script>
+  let allMeters = [];
+  let currentMeterId = null;
+
+  async function init() {
+    const params = new URLSearchParams(window.location.search);
+    const requestedId = params.get('id') ? parseInt(params.get('id')) : null;
+
+    // Load all meters for nav
+    try {
+      const data = await ChandasAPI.list({ limit: 100, sort_by: 'popularity_rank' });
+      allMeters = data.items;
+      renderMetersNav(allMeters);
+
+      // Load first meter or requested one
+      const targetId = requestedId || (allMeters[0]?.id);
+      if (targetId) loadMeter(targetId);
+    } catch (err) {
+      Toast.error('Failed to load meters: ' + err.message);
+    }
+  }
+
+  function renderMetersNav(meters) {
+    const nav = document.getElementById('meters-nav');
+    nav.innerHTML = meters.map(m => `
+      <a class="meter-nav-item ${m.id === currentMeterId ? 'active' : ''}"
+         href="/pages/learn.html?id=${m.id}" onclick="loadMeter(${m.id}); event.preventDefault();">
+        <span class="meter-nav-deva">${(m.name_devanagari || '').slice(0,4)}</span>
+        <div>
+          <div style="font-size:0.85rem;">${m.name}</div>
+          <div style="font-size:0.72rem;color:var(--c-text-muted);font-family:var(--font-mono);">${m.syllables_per_pada} syl</div>
+        </div>
+      </a>`).join('');
+  }
+
+  function filterMeters(q) {
+    const filtered = allMeters.filter(m =>
+      m.name.toLowerCase().includes(q.toLowerCase()) ||
+      (m.name_devanagari || '').includes(q)
+    );
+    renderMetersNav(filtered);
+  }
+
+  async function loadMeter(id) {
+    currentMeterId = id;
+    document.getElementById('loading-state').classList.remove('hidden');
+    document.getElementById('meter-detail').classList.add('hidden');
+
+    // Highlight in nav
+    document.querySelectorAll('.meter-nav-item').forEach(el => {
+      el.classList.toggle('active', el.href.includes(`id=${id}`));
+    });
+
+    // Update URL without reload
+    history.replaceState(null, '', `/pages/learn.html?id=${id}`);
+
+    try {
+      const m = await ChandasAPI.get(id);
+
+      document.getElementById('detail-deva').textContent = m.name_devanagari || '';
+      document.getElementById('detail-name').textContent = m.name_iast || m.name;
+
+      document.getElementById('detail-badges').innerHTML = `
+        <span class="badge badge-brand">${m.syllables_per_pada} syl/pāda</span>
+        <span class="badge badge-muted">${m.num_padas} pādas</span>
+        <span class="badge ${m.difficulty === 'beginner' ? 'badge-success' : m.difficulty === 'intermediate' ? 'badge-warning' : 'badge-error'}">${m.difficulty}</span>
+        <span class="badge badge-info">${m.category}</span>
+        ${m.family ? `<span class="badge badge-muted">${m.family} family</span>` : ''}`;
+
+      document.getElementById('detail-desc').textContent = m.description || '';
+
+      // Buttons
+      document.getElementById('analyze-this-btn').href = '/pages/analyze.html';
+      document.getElementById('compare-btn').href = `/pages/compare.html?a=${id}`;
+
+      // Fav button
+      const favBtn = document.getElementById('fav-btn');
+      favBtn.textContent = m.is_favorited ? '★ Remove Favorite' : '☆ Add to Favorites';
+      favBtn.dataset.favorited = m.is_favorited ? 'true' : 'false';
+      favBtn.dataset.meterId = id;
+
+      // Info grid
+      document.getElementById('info-grid').innerHTML = `
+        <div class="info-item">
+          <div class="info-item-label">Total Syllables</div>
+          <div class="info-item-value">${m.total_syllables}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Syllables/Pāda</div>
+          <div class="info-item-value">${m.syllables_per_pada}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Number of Pādas</div>
+          <div class="info-item-value">${m.num_padas}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Yati Positions</div>
+          <div class="info-item-value">${m.yati_positions ? m.yati_positions.join(', ') : 'None'}</div>
+        </div>`;
+
+      // Pattern visualizer
+      const patVis = document.getElementById('pattern-vis-row');
+      patVis.innerHTML = (m.pattern || '').split('').map((c, i) => `
+        <div class="pv-cell">
+          <div class="pv-num">${i + 1}</div>
+          <div class="pv-weight ${c}">${c}</div>
+        </div>`).join('');
+
+      // Gaṇa
+      document.getElementById('gana-content').innerHTML = m.gana_formula
+        ? `<div style="font-size:1rem;color:var(--c-accent);font-weight:600;margin-bottom:8px;">${m.gana_formula}</div>
+           <div style="font-size:0.85rem;color:var(--c-text-secondary);">Each gaṇa (group of 3 syllables) is named by the position of the Guru(s) within it.</div>`
+        : `<div style="color:var(--c-text-muted);font-size:0.875rem;">No gaṇa formula specified (mātrā-based meter).</div>`;
+
+      // Rules
+      document.getElementById('rules-content').textContent = m.rules || 'See general Sanskrit prosody rules.';
+
+      // Examples
+      const examples = m.examples || [];
+      document.getElementById('examples-content').innerHTML = examples.length
+        ? examples.map(ex => `
+            <div class="example-card">
+              <div class="example-verse">${ex.text || ''}</div>
+              ${ex.transliteration ? `<div class="example-transliteration">${ex.transliteration}</div>` : ''}
+              ${ex.translation ? `<div class="example-translation">"${ex.translation}"</div>` : ''}
+              ${ex.source ? `<div class="example-source">— ${ex.source}</div>` : ''}
+              <button class="btn btn-ghost btn-sm" style="margin-top:10px;"
+                      onclick="analyzeExample('${ex.transliteration || ex.text}')">
+                Analyze this verse →
+              </button>
+            </div>`).join('')
+        : '<div style="color:var(--c-text-muted);font-size:0.875rem;">No examples available.</div>';
+
+      // Origin & Usage
+      document.getElementById('origin-content').textContent = m.origin || 'Not documented.';
+      document.getElementById('usage-content').textContent = m.classical_usage || 'Not documented.';
+
+      // Related meters
+      const related = m.related_meters || [];
+      document.getElementById('related-content').innerHTML = related.length
+        ? related.map(name => `
+            <button class="btn btn-ghost btn-sm"
+                    onclick="findAndLoad('${name}')">
+              ${name}
+            </button>`).join('')
+        : '<span style="color:var(--c-text-muted);font-size:0.875rem;">No related meters listed.</span>';
+
+      // Reference
+      document.getElementById('ref-content').textContent = m.reference || 'Not specified.';
+
+      document.getElementById('loading-state').classList.add('hidden');
+      document.getElementById('meter-detail').classList.remove('hidden');
+    } catch (err) {
+      Toast.error('Failed to load meter: ' + err.message);
+      document.getElementById('loading-state').classList.add('hidden');
+    }
+  }
+
+  function analyzeExample(text) {
+    window.location.href = `/pages/analyze.html?text=${encodeURIComponent(text)}`;
+  }
+
+  function findAndLoad(name) {
+    const m = allMeters.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (m) loadMeter(m.id);
+    else Toast.info('Meter not found in database');
+  }
+
+  async function toggleFav() {
+    const btn = document.getElementById('fav-btn');
+    if (!Auth.isLoggedIn()) { Toast.info('Sign in to add favorites'); return; }
+    try {
+      const res = await ChandasAPI.toggleFavorite(currentMeterId);
+      const wasFav = btn.dataset.favorited === 'true';
+      btn.dataset.favorited = wasFav ? 'false' : 'true';
+      btn.textContent = wasFav ? '☆ Add to Favorites' : '★ Remove Favorite';
+      Toast.success(res.message);
+    } catch (err) { Toast.error(err.message); }
+  }
+
+  // User menu
+  const userBtn = document.getElementById('nav-user-btn');
+  if (userBtn) {
+    userBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('nav-user-dropdown').classList.toggle('hidden');
+    });
+  }
+
+  init();
+</script>
+</body>
+</html>
